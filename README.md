@@ -11,6 +11,15 @@ Before proceeding, make sure you have Python 3 installed on your system. You can
 
 As mentioned to use this script you will need to have a working version of PS Remote Play or Chiaki running on the computer you are running the script from.
 
+## macOS Chiaki-ng visual runner
+
+`main.py` depends on `vgamepad`, which is not supported on macOS. For a macOS
+Chiaki-ng setup, use `main_macos_visual.py` instead. It combines CSV note order
+with screen detection and Chiaki-ng keyboard mappings.
+
+See [MACOS.md](MACOS.md) for setup, required Chiaki-ng key mappings, and tuning
+notes.
+
 ## Setup and usage
 
 1. Clone the Repository or Download the Project
