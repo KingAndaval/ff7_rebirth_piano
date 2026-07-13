@@ -1,7 +1,7 @@
 # Final Fantasy VII Rebirth Piano Minigame Script for macOS + Chiaki-ng
 
-This fork is focused on playing the Final Fantasy VII Rebirth piano minigame
-from macOS through Chiaki-ng.
+Automate the Final Fantasy VII Rebirth piano minigame on macOS by combining
+CSV song data with live screen watching from Chiaki-ng.
 
 It is **Mac only**, **Chiaki-ng only**, and has been tested only with:
 
@@ -30,6 +30,22 @@ The screen-watching idea was inspired by
 which targets PC-style screenshot detection. This fork adapts that kind of
 visual detection for macOS + Chiaki-ng and combines it with the original
 CSV-driven song data.
+
+## Targeting Overlay
+
+The visual runner samples pixels around the piano wheel segments and looks for
+the yellow/orange timing band near the edge of the expected wedge. In hybrid
+mode the CSV tells the script which note should be next, and the screen watcher
+decides when that note is ready to press.
+
+![Targeting overlay showing left-wheel north pickup points](docs/images/targeting-overlay.png)
+
+In the overlay:
+
+- Red points are the normal hot-band pickup samples.
+- Orange points are extra samples for left-wheel north.
+- Blue points are cyan/background samples used by alternate detection modes.
+- The green circle marks the configured wheel centre and radius.
 
 ## Quick Start
 
@@ -123,5 +139,10 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
 ## Special Thanks
 
-Special thanks to [@bad1dea](https://github.com/bad1dea) for providing most of
-the song CSVs in the upstream project.
+- [@mbw8421](https://github.com/mbw8421) for the original
+  `ff7_rebirth_piano` script and CSV-driven approach.
+- [@CoyoteWAN](https://gist.github.com/CoyoteWAN/6b3f822a47f71cd97ca6f66f397e12c5)
+  for the screenshot/screen-watching script that inspired the visual detection
+  approach in this fork.
+- [@bad1dea](https://github.com/bad1dea) for providing most of the song CSVs in
+  the upstream project.
