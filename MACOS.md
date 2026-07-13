@@ -1,5 +1,9 @@
 # macOS Chiaki-ng Visual Runner
 
+This runner is **Mac only** and **Chiaki-ng only**. It has been tested only
+against a PS5 streamed through Chiaki-ng at 1080p/60fps with FF7 Rebirth note
+speed set to 3/5.
+
 The upstream `main.py` uses `vgamepad`, which is not supported on macOS. This
 runner uses Chiaki-ng keyboard mappings plus screen detection to play the piano
 minigame from a macOS machine.
@@ -13,6 +17,11 @@ The approach is hybrid:
 
 This was tuned against Chiaki-ng at 1080p/60fps with FF7 Rebirth note speed
 set to 3/5.
+
+The screen-watching approach was inspired by
+[CoyoteWAN's FF7 Rebirth piano screenshot script](https://gist.github.com/CoyoteWAN/6b3f822a47f71cd97ca6f66f397e12c5).
+This runner adapts that idea for macOS + Chiaki-ng and combines it with CSV note
+order, CSV fallback timing, and direct Chiaki-ng keyboard events.
 
 ## Install
 

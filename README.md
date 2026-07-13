@@ -1,167 +1,127 @@
-# Final Fantasy VII Rebirth Piano Minigame Script
+# Final Fantasy VII Rebirth Piano Minigame Script for macOS + Chiaki-ng
 
-A naive implementation of a script that leverages the pip library `vgamepad` to simulate a DS4 controller to send commands through PS Remote Play/Chiaki running on PC/Mac in order to play the stupid piano minigame for you.
+This fork is focused on playing the Final Fantasy VII Rebirth piano minigame
+from macOS through Chiaki-ng.
 
-Uses CSV files containing the notes and timings to send based on ordinal directions e.g. N = North, NE = North-East to denote each of the 8 possible notes per analog stick. Times are in seconds and refer to the delay to use after the given note before moving on to the next note.
+It is **Mac only**, **Chiaki-ng only**, and has been tested only with:
 
-I pulled Youtube videos of perfect runs and loaded the audio from them into Audacity so that I could visually identify when notes were pressed in order to get the timings between notes, this worked 9 times out of 10 without extra fiddling so wasnt too bad.
+- macOS
+- Chiaki-ng
+- PS5 Remote Play
+- 1080p stream resolution
+- 60fps stream rate
+- FF7 Rebirth piano note speed 3/5
 
-## Prerequisites
-Before proceeding, make sure you have Python 3 installed on your system. You can check this by running python --version (or python3 --version on some systems) in your terminal or command prompt.
+The original upstream project used `vgamepad` to simulate a DS4 controller from
+CSV timing data. `vgamepad` is not supported on macOS, so this fork uses
+Chiaki-ng keyboard mappings plus visual screen detection.
 
-As mentioned to use this script you will need to have a working version of PS Remote Play or Chiaki running on the computer you are running the script from.
+## How It Works
 
-## macOS Chiaki-ng visual runner
+The macOS runner is a hybrid of CSV timing and screen watching:
 
-`main.py` depends on `vgamepad`, which is not supported on macOS. For a macOS
-Chiaki-ng setup, use `main_macos_visual.py` instead. It combines CSV note order
-with screen detection and Chiaki-ng keyboard mappings.
+- CSV files lock the expected note order.
+- The Chiaki-ng video feed decides when the expected note is playable.
+- If a visual note is missed, the CSV timeline fires the expected note and
+  advances so the run does not fall permanently out of sync.
 
-See [MACOS.md](MACOS.md) for setup, required Chiaki-ng key mappings, and tuning
-notes.
+The screen-watching idea was inspired by
+[CoyoteWAN's FF7 Rebirth piano screenshot script](https://gist.github.com/CoyoteWAN/6b3f822a47f71cd97ca6f66f397e12c5),
+which targets PC-style screenshot detection. This fork adapts that kind of
+visual detection for macOS + Chiaki-ng and combines it with the original
+CSV-driven song data.
 
-## Setup and usage
+## Quick Start
 
-1. Clone the Repository or Download the Project
+Install dependencies:
 
-    Start by cloning the repository or downloading the project to your local machine.
-
-2. Navigate to the Project Directory
-
-    Change into the project directory: 
-
-    ```
-    cd path/to/project
-    ```
-
-3. Create a Virtual Environment
-
-    Create a new virtual environment in the project directory by running:
-
-    On Windows:
-
-    ```
-    python -m venv venv
-    ```
-
-    On macOS and Linux: 
-
-    ```
-    python3 -m venv venv
-    ```
-
-4. Activate the Virtual Environment
-
-    Activate the created virtual environment:
-
-    On Windows:
-
-    ```
-    venv\Scripts\activate
-    ```
-
-    On macOS and Linux:
-
-    ```
-    source venv/bin/activate
-    ```
-
-5. Install Dependencies
-
-    Install the required dependencies using the requirements.txt file:
-
-    On Windows:
-
-    ```
-    python -m pip install -r requirements.txt
-    ```
-
-    On macOS and Linux
-
-    ```
-    python3 -m pip install -r requirements.txt
-    ```
-
-6. Run the Script
-
-    Finally, run the Python script:
-
-    On Windows:
-
-    ```
-    python main.py
-    ```
-
-    On macOS and Linux:
-
-    ```
-    python3 script_name.py
-    ```
-
-    It will ask you to type in the name of the song you want it to play, this will match what the song is called in FF7. Once you've entered the song it will prompt you to click the remote play window. 
-    
-    Once you have done that it will start. It assumes you already have the song that you want to play highlighted and are at note speed 3/5.
-
-## Deactivating the Virtual Environment
-When you're done, you can deactivate the virtual environment by running:
-
-```
-deactivate
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-macos.txt
 ```
 
-## File Format
+Configure Chiaki-ng keyboard input as described in [MACOS.md](MACOS.md). The
+important non-default binding is:
 
-The CSV files expect 3 columns titled:
+```text
+Left stick up -> i
+```
 
-hand, note and post_delay
+Then highlight the song in FF7 Rebirth and run:
 
-Valid values for hand:
-|||
-|---|---|
-L | Left  
-R | Right  
-B | Both
+```bash
+python3 main_macos_visual.py --song "Cinco de Chocobo"
+python3 main_macos_visual.py --song "Barret's Theme"
+python3 main_macos_visual.py --song "Two Legs? Nothin' To It"
+python3 main_macos_visual.py --song "Aerith's Theme"
+```
 
-Valid values for note:
-|||
-|---|---|
-N | North
-NE | North-East
-E  | East
-SE | South-East
-S  | South
-SW | South-West
-W  | West
-NW | North-West
+The script presses Cross/Return to start the highlighted song, waits for the
+CSV start delay, watches the Chiaki-ng wheel UI, and sends keyboard events
+directly to Chiaki-ng.
 
-If the value of hand for the given row is "B" denoting that 2 notes should be played together, ordinal values for note should be combined, seperated by a dash e.g.
+## Setup and Tuning
 
-Left plays East, Right plays South in the CSV would be:
+See [MACOS.md](MACOS.md) for:
 
-B, E-S
+- required macOS permissions
+- Chiaki-ng keyboard mappings
+- visual detector assumptions
+- tuning environment variables
+- single-direction tap testing
 
-## FAQS
+## Song CSV Format
 
-1. __Does it work?__
+Song CSVs follow the upstream format:
 
-    Did for me! I have included the exact csv I used. I imagine if you find it runs but does not complete the song correctly it will be down to latency between your remote play session and console. You can minimise this by ensuring that both the PS5 and computer you are running the script on are on wired connections and your remote play session is running at a low resolution to help with bandwidth.
+```csv
+hand,note,post_delay
+S,145,18.55
+R,NE,0.625
+B,N-S,0.6576
+```
 
-    Heres the proof!
+Valid `hand` values:
 
-    [![Video](https://i.ytimg.com/vi/MHxFsa-_y4Q/maxresdefault.jpg)](https://www.youtube.com/watch?v=MHxFsa-_y4Q)
+| Value | Meaning |
+| --- | --- |
+| `S` | Start delay row |
+| `L` | Left stick |
+| `R` | Right stick |
+| `B` | Both sticks |
 
-2. __Can I create my own CSV file for the other songs / custom songs and get it to play that?__
+Valid `note` values:
 
-    Go for it! I've not tried it but in theory this could be extended to play any song (you'd need to handle the changing octaves / keys etc. as this is done automatically for the built in songs).
+| Value | Direction |
+| --- | --- |
+| `N` | North |
+| `NE` | North-East |
+| `E` | East |
+| `SE` | South-East |
+| `S` | South |
+| `SW` | South-West |
+| `W` | West |
+| `NW` | North-West |
 
-3. __Your script broke my PC!__
+For both-stick rows, combine left and right directions with a dash. For example:
 
-    No it didnt, for the sake of argument though __run at your own risk__ and I take no responisibilty for any damage the script might cause.
+```csv
+B,E-S,0.5
+```
+
+## Upstream
+
+This fork preserves the original project history from
+[mbw8421/ff7_rebirth_piano](https://github.com/mbw8421/ff7_rebirth_piano).
+The original `main.py` remains in the repo as the upstream `vgamepad` approach,
+but the supported path for this fork is `main_macos_visual.py`.
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
 ## Special Thanks
 
-Special thanks to [@bad1dea](https://github.com/bad1dea) for providing most of the song CSVs!
+Special thanks to [@bad1dea](https://github.com/bad1dea) for providing most of
+the song CSVs in the upstream project.
